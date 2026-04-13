@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Music AI Dashboard</title>
+
+    <style>
+        /*BASE*/
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top, #0b0f0c, #000000);
+            color: #00ff88;
+            overflow-x: hidden;
+        }
+
+        /*HEADER*/
+        .header {
+            text-align: center;
+            padding: 30px;
+            font-size: 40px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #00ff88;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff88; }
+            to { text-shadow: 0 0 25px #00ff88; }
+        }
+
+        /*DASHBOARD*/
+        .dashboard {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /*SIDE MENU*/
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 200px;
+            height: 100%;
+            background: #050805;
+            border-right: 1px solid #00ff88;
+            padding-top: 40px;
+            animation: slideLeft 1s ease;
+        }
+
+        @keyframes slideLeft {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        .menu {
+            padding: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .menu:hover {
+            background: #00ff88;
+            color: black;
+            transform: scale(1.05);
+        }
+
+        /*SEARCH*/
+        .search-box {
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 2s ease;
+        }
+
+        input {
+            width: 300px;
+            padding: 12px;
+            border-radius: 30px;
+            border: 1px solid #00ff88;
+            background: black;
+            color: #00ff88;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            box-shadow: 0 0 15px #00ff88;
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: 30px;
+            background: #00ff88;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #00ff88;
+        }
+
+        /*CARDS */
+        .card {
+            width: 250px;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid #00ff88;
+            padding: 15px;
+            border-radius: 15px;
+            transition: 0.4s;
+            animation: pop 0.5s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 0 20px #00ff88;
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        /*RESULTS */
+        .container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            margin-left: 200px;
+        }
+
+        /* FADE*/
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="menu">🎧 Home</div>
+    <div class="menu">🔥 Trending</div>
+    <div class="menu">🎵 My Playlist</div>
+    <div class="menu">📊 Analytics</div>
+    <div class="menu">⚙ Settings</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">🎧 Music AI Dashboard</div>
+
+<!-- SEARCH -->
+<div class="search-box">
+    <input type="text" id="song" placeholder="Search your song...">
+    <button onclick="getRec()">Search</button>
+</div>
+
+<!-- RESULTS -->
+<div class="container" id="result"></div>
+
+<script>
+function getRec() {
+    let song = document.getElementById("song").value;
+
+    fetch(`/recommend?song=${song}`)
+    .then(res => res.json())
+    .then(data => {
+
+        let box = document.getElementById("result");
+        box.innerHTML = "";
+
+        if (data.status === "error") {
+            box.innerHTML = "<p>Song not found</p>";
+            return;
+        }
+
+        data.recommendations.forEach(item => {
+            box.innerHTML += `
+                <div class="card">
+                    <div class="title">🎵 ${item.track}</div>
+                    <div>Score: ${item.score}</div>
+                    <div>Cluster: ${item.cluster}</div>
+                </div>
+            `;
+        });
+    });
+}
+</script>
+
+</body>
+</html>

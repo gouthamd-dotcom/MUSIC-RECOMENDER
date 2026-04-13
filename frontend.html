@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spotify Recommendation System</title>
+</head>
+<body>
+
+<h2>Spotify Song Recommendation 🎵</h2>
+
+<input type="text" id="song" placeholder="Enter song name">
+<button onclick="getRecommendations()">Recommend</button>
+
+<h3>Recommended Songs:</h3>
+<ul id="results"></ul>
+
+<script>
+function getRecommendations() {
+    let song = document.getElementById("song").value;
+
+    fetch(`http://127.0.0.1:5000/recommend?song=${song}`)
+    .then(response => response.json())
+    .then(data => {
+        let list = document.getElementById("results");
+        list.innerHTML = "";
+
+        data.forEach(song => {
+            let li = document.createElement("li");
+            li.textContent = song;
+            list.appendChild(li);
+        });
+    });
+}
+</script>
+
+</body>
+</html>
